@@ -6,6 +6,7 @@
         xmlns:local="clr-namespace:ChudoObuv"
         mc:Ignorable="d"
         Title="Чудо Обувь - Просмотр товара" Height="560" Width="760" MinWidth="680" MinHeight="500"
+        Icon="pack://application:,,,/Resources/Чудо Обувь.ico"
         WindowStartupLocation="CenterScreen">
     <Grid>
         <Grid.RowDefinitions>

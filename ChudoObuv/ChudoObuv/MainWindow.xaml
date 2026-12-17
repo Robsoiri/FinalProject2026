@@ -6,6 +6,7 @@
         xmlns:local="clr-namespace:ChudoObuv"
         mc:Ignorable="d"
         Title="Чудо Обувь - Оформление заказов" Height="650" Width="1000" MinWidth="800" MinHeight="500"
+        Icon="pack://application:,,,/Resources/Чудо Обувь.ico"
         WindowStartupLocation="CenterScreen">
     <Grid>
         <Grid.RowDefinitions>
@@ -23,6 +24,10 @@
                 <StackPanel Orientation="Horizontal" HorizontalAlignment="Right" VerticalAlignment="Center">
                     <TextBlock x:Name="UserFullNameTextBlock" FontSize="15" FontWeight="SemiBold"
                                VerticalAlignment="Center" Margin="0,0,15,0"/>
+                    <Button x:Name="OrdersButton" Content="Заказы" Style="{StaticResource AccentButtonStyle}"
+                            Margin="0,0,10,0" Visibility="Collapsed" Click="OrdersButton_Click"/>
+                    <Button x:Name="CartButton" Content="Текущий заказ" Style="{StaticResource AccentButtonStyle}"
+                            Margin="0,0,10,0" Visibility="Collapsed" Click="CartButton_Click"/>
                     <Button Content="Назад" Style="{StaticResource SecondaryButtonStyle}"
                             Click="BackButton_Click"/>
                 </StackPanel>
@@ -70,7 +75,8 @@
             <ListBox x:Name="ShoesListBox" Grid.Row="1"
                      HorizontalContentAlignment="Stretch"
                      ScrollViewer.HorizontalScrollBarVisibility="Disabled"
-                     BorderThickness="0" Background="Transparent">
+                     BorderThickness="0" Background="Transparent"
+                     MouseDoubleClick="ShoesListBox_MouseDoubleClick">
                 <ListBox.ItemTemplate>
                     <DataTemplate>
                         <Border BorderBrush="{StaticResource AccentBrush}" BorderThickness="1"

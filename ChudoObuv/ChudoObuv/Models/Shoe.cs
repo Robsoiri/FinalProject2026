@@ -27,9 +27,22 @@ namespace ChudoObuv.Models
 
         public string HeaderTitle => $"{ManufacturerName} | {ShoeName}";
 
-        public string DisplayImage => string.IsNullOrWhiteSpace(ImagePath)
-            ? "Resources/picture.png"
-            : ImagePath;
+        public string DisplayImage
+        {
+            get
+            {
+                if (!string.IsNullOrWhiteSpace(ImagePath))
+                {
+                    string fullPath = System.IO.Path.Combine(AppDomain.CurrentDomain.BaseDirectory, "Resources", "Products", ImagePath);
+                    if (System.IO.File.Exists(fullPath))
+                    {
+                        return fullPath;
+                    }
+                }
+                return "pack://application:,,,/Resources/picture.png";
+            }
+        }
+
 
         public int TotalQuantity => Sizes.Sum(s => s.AvailableQuantity);
 

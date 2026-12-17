@@ -1,6 +1,7 @@
 ﻿using System;
 using System.Linq;
 using System.Windows;
+using ChudoObuv.Data;
 using ChudoObuv.Models;
 
 namespace ChudoObuv
@@ -66,28 +67,44 @@ namespace ChudoObuv
                 return;
             }
 
+            using AppDbContext db = new AppDbContext();
+
+            // Повторно проверяем остатки в БД перед сохранением
             foreach (var cartItem in AppSession.CurrentCart)
             {
-                var shoe = MockCatalog.Shoes.FirstOrDefault(s => s.ShoeId == cartItem.ShoeId);
-                var sizeItem = shoe?.Sizes.FirstOrDefault(sz => sz.ProductItemId == cartItem.ProductItemId);
-
-                if (sizeItem != null)
+                var dbProductItem = db.ProductItems.FirstOrDefault(pi => pi.ProductItemId == cartItem.ProductItemId);
+                if (dbProductItem == null || dbProductItem.AvailableQuantity < cartItem.Quantity)
                 {
-                    sizeItem.AvailableQuantity = Math.Max(0, sizeItem.AvailableQuantity - cartItem.Quantity);
+                    MessageBox.Show(
+                        $"Недостаточно товара «{cartItem.ShoeName}» (размер {cartItem.SizeValue}) на складе.",
+                        "Ошибка остатков", MessageBoxButton.OK, MessageBoxImage.Error);
+                    return;
                 }
             }
 
-            int nextOrderId = AppSession.Orders.Count > 0 ? AppSession.Orders.Max(o => o.OrderId) + 1 : 11;
-            Order newOrder = new Order
+            DbOrder newOrder = new DbOrder
             {
-                OrderId = nextOrderId,
                 OrderDate = DateTime.Now,
-                UserId = AppSession.CurrentUser!.UserId,
-                ClientFullName = AppSession.CurrentUser.FullName,
-                Items = AppSession.CurrentCart.ToList()
+                UserId = AppSession.CurrentUser!.UserId
             };
+            db.Orders.Add(newOrder);
+            db.SaveChanges();
 
-            AppSession.Orders.Add(newOrder);
+            foreach (var cartItem in AppSession.CurrentCart)
+            {
+                var dbProductItem = db.ProductItems.First(pi => pi.ProductItemId == cartItem.ProductItemId);
+                dbProductItem.AvailableQuantity -= cartItem.Quantity;
+
+                db.OrderItems.Add(new DbOrderItem
+                {
+                    OrderId = newOrder.OrderId,
+                    ProductItemId = cartItem.ProductItemId,
+                    Quantity = cartItem.Quantity,
+                    UnitPrice = cartItem.UnitPrice
+                });
+            }
+
+            db.SaveChanges();
             AppSession.CurrentCart.Clear();
 
             MessageBox.Show(

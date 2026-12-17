@@ -1,5 +1,8 @@
-﻿using ChudoObuv.Models;
+﻿using System.Linq;
 using System.Windows;
+using ChudoObuv.Data;
+using ChudoObuv.Models;
+using Microsoft.EntityFrameworkCore;
 
 namespace ChudoObuv
 {
@@ -25,10 +28,12 @@ namespace ChudoObuv
                 return;
             }
 
-            User? foundUser = AppSession.TestUsers
+            using AppDbContext db = new AppDbContext();
+            DbUser? dbUser = db.Users
+                .Include(u => u.Role)
                 .FirstOrDefault(u => u.Login == enteredLogin);
 
-            if (foundUser == null)
+            if (dbUser == null)
             {
                 MessageBox.Show(
                     $"Пользователь с логином «{enteredLogin}» не найден в системе.\nПроверьте правильность раскладки клавиатуры и регистра символов или войдите как гость.",
@@ -40,13 +45,24 @@ namespace ChudoObuv
                 return;
             }
 
-            AppSession.CurrentUser = foundUser;
+            AppSession.CurrentUser = new User
+            {
+                UserId = dbUser.UserId,
+                Login = dbUser.Login,
+                LastName = dbUser.LastName,
+                FirstName = dbUser.FirstName,
+                MiddleName = dbUser.MiddleName,
+                RoleName = dbUser.Role.RoleName
+            };
+
+            AppSession.CurrentCart.Clear();
             OpenCatalogWindow();
         }
 
         private void GuestButton_Click(object sender, RoutedEventArgs e)
         {
             AppSession.CurrentUser = null;
+            AppSession.CurrentCart.Clear();
             OpenCatalogWindow();
         }
 
